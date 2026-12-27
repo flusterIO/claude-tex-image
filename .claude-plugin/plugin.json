@@ -1,0 +1,39 @@
+{
+  "name": "tex-to-image",
+  "version": "0.1.0",
+  "description": "Renders display math ($$…$$, \\[…\\], equation/align/gather/multline) in Claude Code's terminal as images, using the tex-to-image CLI",
+  "author": {
+    "name": "Andrew Mueller"
+  },
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "keywords": [
+    "latex",
+    "math",
+    "tex-to-image",
+    "terminal",
+    "kitty",
+    "ghostty",
+    "mod"
+  ],
+  "userConfig": {
+    "command": {
+      "type": "string",
+      "title": "tex-to-image command",
+      "description": "Name or absolute path of the tex-to-image CLI. ~/.cargo/bin/tex-to-image is tried when this one can't be run",
+      "default": "tex-to-image"
+    },
+    "cellAspect": {
+      "type": "number",
+      "title": "Terminal cell aspect",
+      "description": "Terminal cell height ÷ width in pixels. 0 reads it from the terminal; set it by hand, or with /tex-calibrate, only if math leaves a gap in its box",
+      "default": 0
+    },
+    "scale": {
+      "type": "number",
+      "title": "Math size",
+      "description": "Height of one TeX em in terminal rows (1 = one text line; the terminal font itself is about 0.8)",
+      "default": 1
+    }
+  }
+}
