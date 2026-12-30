@@ -1,6 +1,6 @@
 {
   "name": "tex-to-image",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Renders display math ($$…$$, \\[…\\], equation/align/gather/multline) in Claude Code's terminal as images, using the tex-to-image CLI",
   "author": {
     "name": "Andrew Mueller"

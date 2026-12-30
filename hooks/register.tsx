@@ -151,7 +151,7 @@ async function numbersOf($: EngineInterface): Promise<Held> {
 }
 
 // What the terminal can show: images where it speaks the kitty graphics protocol
-// (kitty, Ghostty; tmux passes none of it through), Unicode text elsewhere; and
+// (kitty, Ghostty, Rex; tmux passes none of it through), Unicode text elsewhere; and
 // the ink colour, from Claude Code's theme or, for "auto", the terminal's COLORFGBG.
 // `bin` is the CLI that answered; without one, math is Unicode text as well.
 type Look = { images: boolean; rgb: [number, number, number]; bin: string; aspect: number }
@@ -178,10 +178,16 @@ async function measure($: EngineInterface): Promise<number> {
 }
 
 async function detect($: EngineInterface, command: string, cellAspect: number): Promise<Look> {
-  const [term, program, kitty, tmux, fgbg] = await Promise.all([
-    $.env.get('TERM'), $.env.get('TERM_PROGRAM'), $.env.get('KITTY_WINDOW_ID'), $.env.get('TMUX'), $.env.get('COLORFGBG'),
+  const [term, program, kitty, tmux, fgbg, forced] = await Promise.all([
+    $.env.get('TERM'), $.env.get('TERM_PROGRAM'), $.env.get('KITTY_WINDOW_ID'), $.env.get('TMUX'), $.env.get('COLORFGBG'), $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES'),
   ])
-  const graphics = !tmux && (term?.includes('kitty') || term === 'xterm-ghostty' || program === 'ghostty' || !!kitty)
+  // Rex draws kitty graphics, but Claude Code doesn't know it by name and draws an
+  // Image's alt there, the raw LaTeX, unless this variable was set when it was
+  // launched. (Setting it from here, with $.env.set, is accepted but too late.)
+  const known = term?.includes('kitty') || term === 'xterm-ghostty' || program === 'ghostty' || !!kitty
+  const rex = term === 'xterm-rex' || program === 'rex'
+  const graphics = !tmux && (known || forced === '1')
+  if (rex && !tmux && !graphics) $.ui.toast('tex-to-image: to draw math as images in Rex, start Claude Code with CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1')
   const [bin, aspect] = graphics ? await Promise.all([findCli($, command), cellAspect || measure($)]) : ['', cellAspect || ASPECT]
   if (graphics && !bin) $.ui.toast(`tex-to-image: can't run "${command}", so math is shown as Unicode text`)
   const theme = String((await $.config.list()).find(r => r.key === 'theme')?.value ?? '')

@@ -142,6 +142,31 @@ test('\\cancel is drawn a rule thick, a dashed line keeps its gaps, and an unkno
   expect(() => parseSvg('Error: invalid LaTeX')).toThrow()
 })
 
+const FORCED = { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1' }
+const REX: [string, Record<string, string>][] = [
+  ['Rex under its default TERM', { TERM: 'xterm-256color', TERM_PROGRAM: 'rex' }],
+  ['Rex under its own terminfo entry', { TERM: 'xterm-rex' }],
+]
+for (const [name, env] of REX) {
+  const props = { text: 'Energy:\n$$E = \\hbar \\omega$$', isFirstOfReply: true }
+  test(`${name} gets images when Claude Code was launched with them forced on`, async ($, on) => {
+    terminal(on, { ...env, ...FORCED })
+    const ui = await $.ui.mount({ plugin: 'tex-to-image', surface: 'terminal', component: 'AssistantMessage', props })
+    expect((await ui.find({ type: 'Image' }))?.props.alt).toBe('E = \\hbar \\omega')
+    await ui.unmount()
+  })
+  test(`${name} otherwise gets Unicode text, not raw LaTeX, and a toast naming the variable`, async ($, on) => {
+    terminal(on, env)
+    const toasts: string[] = []
+    on('ui.toast', ($, e) => { toasts.push(e.text); return { value: undefined } })
+    const ui = await $.ui.mount({ plugin: 'tex-to-image', surface: 'terminal', component: 'AssistantMessage', props })
+    expect(await ui.find({ type: 'Image' })).toBeUndefined()
+    expect(await ui.find({ type: 'Text', text: 'E = ℏω' })).toBeDefined()
+    expect(toasts.join()).toContain('CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1')
+    await ui.unmount()
+  })
+}
+
 const PLAIN: [string, Record<string, string>][] = [
   ['a terminal without kitty graphics', { TERM: 'xterm-256color' }],
   ['tmux, even inside kitty', { TERM: 'xterm-kitty', TMUX: '/tmp/tmux-1000/default,1,0' }],

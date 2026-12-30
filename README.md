@@ -8,7 +8,7 @@ A Claude Code mod that draws LaTeX display math in the terminal, using the local
 
 ## Requirements
 
-- Claude Code 2.1.287 or later, in Ghostty or kitty. Other terminals, and tmux, get Unicode text.
+- Claude Code 2.1.287 or later, in Ghostty, kitty or Rex. Rex needs [one line of setup](#rex). Other terminals, and tmux, get Unicode text.
 - The `tex-to-image` CLI: `cargo install --path ~/Desktop/rust/projects/tex_to_image`.
 - `perl` and `ps`, to read the terminal's cell size. Without them a ratio of 2.15 is assumed.
 
@@ -24,6 +24,22 @@ claude plugin install tex-to-image@local-plugins
 ```
 
 Then start a new session. To try it without installing: `claude --plugin-dir ~/Desktop/rust/projects/claude_plugins/tex-to-image`.
+
+### Rex
+
+Add this to `~/.zshrc`:
+
+```sh
+[[ $TERM_PROGRAM == rex ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
+```
+
+Then open a new shell, or run `source ~/.zshrc`, and restart Claude Code. For a single launch, without changing `~/.zshrc`:
+
+```sh
+CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1 claude
+```
+
+The plugin detects Rex by itself, but Claude Code has its own check for terminals that can show images, and Rex doesn't pass it. This variable overrides that check. Claude Code reads it at launch, before plugins can change it, so neither the plugin nor `env` in `settings.json` can set it. Without it, math in Rex is Unicode text.
 
 ## Settings
 
